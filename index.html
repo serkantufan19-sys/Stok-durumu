@@ -34,7 +34,7 @@
     }
 
     .container {
-      max-width: 780px;
+      max-width: 900px;
       margin: 0 auto;
     }
 
@@ -155,7 +155,7 @@
       color: var(--text);
     }
 
-    input, select {
+    input {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
@@ -165,7 +165,7 @@
       background: #fff;
     }
 
-    input:focus, select:focus {
+    input:focus {
       border-color: var(--primary);
     }
 
@@ -236,13 +236,14 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
     th, td {
       padding: 10px 8px;
       text-align: left;
       border-bottom: 1px solid var(--border);
+      white-space: nowrap;
     }
 
     th {
@@ -255,6 +256,14 @@
       text-align: right;
       font-variant-numeric: tabular-nums;
       font-weight: 600;
+    }
+
+    .bal {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f8fafc;
     }
 
     .val-in {
@@ -302,7 +311,7 @@
     <header>
       <div>
         <h1>Stok Takip</h1>
-        <p>İmplant ve Abutment Giriş / Çıkış Takibi</p>
+        <p>İmplant ve Abutment Giriş / Çıkış & Kalan Stok Takibi</p>
       </div>
       <div class="actions no-print">
         <button type="button" class="btn-outline" onclick="exportCSV()">Excel (CSV) İndir</button>
@@ -365,6 +374,8 @@
               <th>İşlem</th>
               <th class="num">İmplant</th>
               <th class="num">Abutment</th>
+              <th class="bal">Kalan İmplant</th>
+              <th class="bal">Kalan Abutment</th>
               <th>Not</th>
               <th class="no-print" style="text-align:right;">Sil</th>
             </tr>
@@ -389,10 +400,8 @@
 
     function setType(type) {
       currentType = type;
-      const btnIn = document.getElementById("btnIn");
-      const btnOut = document.getElementById("btnOut");
-      btnIn.className = "type-btn" + (type === "in" ? " active-in" : "");
-      btnOut.className = "type-btn" + (type === "out" ? " active-out" : "");
+      document.getElementById("btnIn").className = "type-btn" + (type === "in" ? " active-in" : "");
+      document.getElementById("btnOut").className = "type-btn" + (type === "out" ? " active-out" : "");
     }
 
     function setToday() {
@@ -431,35 +440,59 @@
       setTimeout(() => { toast.style.display = "none"; }, 2500);
     }
 
+    function computeWithBalance() {
+      const sortedAsc = getRecords().slice().sort((a, b) => {
+        const d = (a.date || "").localeCompare(b.date || "");
+        if (d !== 0) return d;
+        return (a.id || "").localeCompare(b.id || "");
+      });
+
+      let balImp = 0;
+      let balAbu = 0;
+
+      const withBal = sortedAsc.map(r => {
+        const type = r.type || "in";
+        const imp = Number(r.implant) || 0;
+        const abu = Number(r.abutment) || 0;
+        const sign = type === "out" ? -1 : 1;
+
+        balImp += imp * sign;
+        balAbu += abu * sign;
+
+        return Object.assign({}, r, {
+          type,
+          imp,
+          abu,
+          balImp,
+          balAbu
+        });
+      });
+
+      return { withBal, totalImp: balImp, totalAbu: balAbu };
+    }
+
     function render() {
-      const records = getRecords().slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-      let sumImplant = 0;
-      let sumAbutment = 0;
+      const { withBal, totalImp, totalAbu } = computeWithBalance();
+      const displayRows = withBal.slice().reverse();
 
-      if (records.length === 0) {
-        tableBody.innerHTML = '<tr><td colspan="6" class="empty">Henüz stok hareketi eklenmedi.</td></tr>';
+      if (displayRows.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="8" class="empty">Henüz stok hareketi eklenmedi.</td></tr>';
       } else {
-        tableBody.innerHTML = records.map(r => {
-          const type = r.type || "in";
-          const imp = Number(r.implant) || 0;
-          const abu = Number(r.abutment) || 0;
-          const sign = type === "out" ? -1 : 1;
-
-          sumImplant += imp * sign;
-          sumAbutment += abu * sign;
-
-          const badge = type === "out"
+        tableBody.innerHTML = displayRows.map(r => {
+          const badge = r.type === "out"
             ? '<span class="badge badge-out">Çıkış</span>'
             : '<span class="badge badge-in">Giriş</span>';
-          const cls = type === "out" ? "val-out" : "val-in";
-          const prefix = type === "out" ? "−" : "+";
+          const cls = r.type === "out" ? "val-out" : "val-in";
+          const prefix = r.type === "out" ? "−" : "+";
 
           return `
             <tr>
               <td>${formatDate(r.date)}</td>
               <td>${badge}</td>
-              <td class="num ${cls}">${imp > 0 ? prefix + imp : 0}</td>
-              <td class="num ${cls}">${abu > 0 ? prefix + abu : 0}</td>
+              <td class="num ${cls}">${r.imp > 0 ? prefix + r.imp : 0}</td>
+              <td class="num ${cls}">${r.abu > 0 ? prefix + r.abu : 0}</td>
+              <td class="bal">${r.balImp}</td>
+              <td class="bal">${r.balAbu}</td>
               <td>${r.note || "-"}</td>
               <td class="no-print" style="text-align:right;">
                 <button type="button" class="btn-danger" onclick="deleteRecord('${r.id}')">Sil</button>
@@ -469,8 +502,8 @@
         }).join("");
       }
 
-      document.getElementById("totalImplant").textContent = sumImplant;
-      document.getElementById("totalAbutment").textContent = sumAbutment;
+      document.getElementById("totalImplant").textContent = totalImp;
+      document.getElementById("totalAbutment").textContent = totalAbu;
     }
 
     function addRecord() {
@@ -516,37 +549,32 @@
     }
 
     function exportCSV() {
-      const records = getRecords().slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-      if (records.length === 0) {
+      const { withBal, totalImp, totalAbu } = computeWithBalance();
+      if (withBal.length === 0) {
         alert("Dışa aktarılacak kayıt yok.");
         return;
       }
-      let sumImplant = 0;
-      let sumAbutment = 0;
-      const rows = [["Tarih", "Islem", "Implant Adedi", "Abutment Adedi", "Not"]];
-      records.forEach(r => {
-        const type = r.type || "in";
-        const imp = Number(r.implant) || 0;
-        const abu = Number(r.abutment) || 0;
-        const sign = type === "out" ? -1 : 1;
-        sumImplant += imp * sign;
-        sumAbutment += abu * sign;
+      const rows = [["Tarih", "Islem", "Implant", "Abutment", "Kalan Implant", "Kalan Abutment", "Not"]];
+      withBal.forEach(r => {
+        const sign = r.type === "out" ? -1 : 1;
         rows.push([
           formatDate(r.date),
-          type === "out" ? "Cikis (-)" : "Giris (+)",
-          imp * sign,
-          abu * sign,
+          r.type === "out" ? "Cikis (-)" : "Giris (+)",
+          r.imp * sign,
+          r.abu * sign,
+          r.balImp,
+          r.balAbu,
           (r.note || "").replace(/;/g, ",")
         ]);
       });
-      rows.push(["KALAN NET STOK", "", sumImplant, sumAbutment, ""]);
+      rows.push(["GUNCEL KALAN STOK", "", "", "", totalImp, totalAbu, ""]);
 
       const csvContent = "\uFEFF" + rows.map(row => row.join(";")).join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `stok_raporu_${new Date().toISOString().slice(0,10)}.csv`;
+            a.download = `stok_raporu_${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -556,3 +584,4 @@
   </script>
 </body>
 </html>
+
