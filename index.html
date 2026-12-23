@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stok Takip | İmplant & Abutment</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --danger: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #eef2f6;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .summary-card span {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-card strong {
+      font-size: 1.7rem;
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 0;
+      font-size: 0.92rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    @media (max-width: 520px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .card, .summary-card {
+        border: 1px solid #ccc;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Stok Takip</h1>
+        <p>İmplant ve Abutment Günlük Stok Güncelleme</p>
+      </div>
+      <div class="actions no-print">
+        <button class="btn-outline" onclick="exportCSV()">Excel (CSV) İndir</button>
+        <button class="btn-outline" onclick="window.print()">Yazdır / PDF</button>
+      </div>
+    </header>
+
+    <section class="summary">
+      <div class="summary-card">
+        <span>Toplam İmplant Adedi</span>
+        <strong id="totalImplant">0</strong>
+      </div>
+      <div class="summary-card">
+        <span>Toplam Abutment Adedi</span>
+        <strong id="totalAbutment">0</strong>
+      </div>
+    </section>
+
+    <section class="card no-print">
+      <h2>Yeni Stok Kaydı Ekle</h2>
+      <form id="stockForm">
+        <div class="form-group">
+          <label for="date">Tarih</label>
+          <input type="date" id="date" required />
+        </div>
+        <div class="row">
+          <div class="form-group">
+            <label for="implant">İmplant Adedi</label>
+            <input type="number" id="implant" min="0" step="1" placeholder="Örn: 20" required />
+          </div>
+          <div class="form-group">
+            <label for="abutment">Abutment Adedi</label>
+            <input type="number" id="abutment" min="0" step="1" placeholder="Örn: 15" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="note">Not (İsteğe bağlı)</label>
+          <input type="text" id="note" placeholder="Örn: Depo girişi, klinik sayımı..." />
+        </div>
+        <button type="submit" class="btn-primary">Stok Kaydını Ekle</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0;">Tarih Bazlı Stok Raporu</h2>
+        <button class="btn-danger no-print" onclick="clearAll()">Tümünü Temizle</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tarih</th>
+              <th class="num">İmplant Adedi</th>
+              <th class="num">Abutment Adedi</th>
+              <th>Not</th>
+              <th class="no-print" style="text-align:right;">İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="stockTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "stok_takip_kayitlari_v1";
+    const dateInput = document.getElementById("date");
+    const form = document.getElementById("stockForm");
+    const tableBody = document.getElementById("stockTable");
+
+    dateInput.valueAsDate = new Date();
+
+    function getRecords() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-");
+      return `${d}.${m}.${y}`;
+    }
+
+    function render() {
+      const records = getRecords().sort((a, b) => b.date.localeCompare(a.date));
+      let sumImplant = 0;
+      let sumAbutment = 0;
+
+      if (records.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="5" class="empty">Henüz stok kaydı eklenmedi.</td></tr>';
+      } else {
+        tableBody.innerHTML = records.map(r => {
+          sumImplant += Number(r.implant) || 0;
+          sumAbutment += Number(r.abutment) || 0;
+          return `
+            <tr>
+              <td>${formatDate(r.date)}</td>
+              <td class="num">${r.implant}</td>
+              <td class="num">${r.abutment}</td>
+              <td>${r.note || "-"}</td>
+              <td class="no-print" style="text-align:right;">
+                <button class="btn-danger" onclick="deleteRecord('${r.id}')">Sil</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("totalImplant").textContent = sumImplant;
+      document.getElementById("totalAbutment").textContent = sumAbutment;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const records = getRecords();
+      records.push({
+        id: Date.now().toString(),
+        date: document.getElementById("date").value,
+        implant: Number(document.getElementById("implant").value) || 0,
+        abutment: Number(document.getElementById("abutment").value) || 0,
+        note: document.getElementById("note").value.trim()
+      });
+      saveRecords(records);
+      form.reset();
+      dateInput.valueAsDate = new Date();
+      render();
+    });
+
+    function deleteRecord(id) {
+      if (!confirm("Bu kaydı silmek istiyor musun?")) return;
+      const records = getRecords().filter(r => r.id !== id);
+      saveRecords(records);
+      render();
+    }
+
+    function clearAll() {
+      if (!
