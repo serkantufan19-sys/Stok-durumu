@@ -11,7 +11,9 @@
       --primary: #0f4c81;
       --primary-hover: #0a365c;
       --danger: #dc2626;
+      --danger-bg: #fee2e2;
       --success: #16a34a;
+      --success-bg: #dcfce7;
       --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -32,7 +34,7 @@
     }
 
     .container {
-      max-width: 760px;
+      max-width: 780px;
       margin: 0 auto;
     }
 
@@ -123,7 +125,7 @@
     }
 
     .summary-card strong {
-      font-size: 1.7rem;
+      font-size: 1.8rem;
       color: var(--primary);
     }
 
@@ -153,16 +155,17 @@
       color: var(--text);
     }
 
-    input {
+    input, select {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 1rem;
       outline: none;
+      background: #fff;
     }
 
-    input:focus {
+    input:focus, select:focus {
       border-color: var(--primary);
     }
 
@@ -172,12 +175,58 @@
       gap: 12px;
     }
 
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .type-btn {
+      padding: 10px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      border-radius: 8px;
+    }
+
+    .type-btn.active-in {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #166534;
+    }
+
+    .type-btn.active-out {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #991b1b;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-in {
+      background: var(--success-bg);
+      color: #166534;
+    }
+
+    .badge-out {
+      background: var(--danger-bg);
+      color: #991b1b;
+    }
+
     .toast {
       display: none;
       margin-top: 10px;
       padding: 10px;
       border-radius: 8px;
-      background: #dcfce7;
+      background: var(--success-bg);
       color: #166534;
       font-weight: 600;
       text-align: center;
@@ -205,6 +254,15 @@
     .num {
       text-align: right;
       font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .val-in {
+      color: #166534;
+    }
+
+    .val-out {
+      color: #dc2626;
     }
 
     .empty {
@@ -244,7 +302,7 @@
     <header>
       <div>
         <h1>Stok Takip</h1>
-        <p>İmplant ve Abutment Günlük Stok Güncelleme</p>
+        <p>İmplant ve Abutment Giriş / Çıkış Takibi</p>
       </div>
       <div class="actions no-print">
         <button type="button" class="btn-outline" onclick="exportCSV()">Excel (CSV) İndir</button>
@@ -254,17 +312,24 @@
 
     <section class="summary">
       <div class="summary-card">
-        <span>Toplam İmplant Adedi</span>
+        <span>Kalan İmplant Stoğu</span>
         <strong id="totalImplant">0</strong>
       </div>
       <div class="summary-card">
-        <span>Toplam Abutment Adedi</span>
+        <span>Kalan Abutment Stoğu</span>
         <strong id="totalAbutment">0</strong>
       </div>
     </section>
 
     <section class="card no-print">
-      <h2>Yeni Stok Kaydı Ekle</h2>
+      <h2>Yeni Stok Hareketi Ekle</h2>
+      <div class="form-group">
+        <label>İşlem Tipi</label>
+        <div class="type-toggle">
+          <button type="button" id="btnIn" class="type-btn active-in" onclick="setType('in')">+ Stok Girişi</button>
+          <button type="button" id="btnOut" class="type-btn" onclick="setType('out')">− Stok Çıkışı</button>
+        </div>
+      </div>
       <div class="form-group">
         <label for="date">Tarih</label>
         <input type="date" id="date" />
@@ -272,18 +337,18 @@
       <div class="row">
         <div class="form-group">
           <label for="implant">İmplant Adedi</label>
-          <input type="number" id="implant" min="0" step="1" placeholder="Örn: 20" />
+          <input type="number" id="implant" min="0" step="1" placeholder="Örn: 700" />
         </div>
         <div class="form-group">
           <label for="abutment">Abutment Adedi</label>
-          <input type="number" id="abutment" min="0" step="1" placeholder="Örn: 15" />
+          <input type="number" id="abutment" min="0" step="1" placeholder="Örn: 150" />
         </div>
       </div>
       <div class="form-group">
-        <label for="note">Not (İsteğe bağlı)</label>
-        <input type="text" id="note" placeholder="Örn: Depo girişi, klinik sayımı..." />
+        <label for="note">Not (Depo, Müşteri vb.)</label>
+        <input type="text" id="note" placeholder="Örn: Depo girişi veya X klinik çıkışı..." />
       </div>
-      <button type="button" class="btn-primary" onclick="addRecord()">Stok Kaydını Ekle</button>
+      <button type="button" class="btn-primary" onclick="addRecord()">Hareketi Kaydet</button>
       <div id="toast" class="toast">Kayıt eklendi!</div>
     </section>
 
@@ -297,10 +362,11 @@
           <thead>
             <tr>
               <th>Tarih</th>
-              <th class="num">İmplant Adedi</th>
-              <th class="num">Abutment Adedi</th>
+              <th>İşlem</th>
+              <th class="num">İmplant</th>
+              <th class="num">Abutment</th>
               <th>Not</th>
-              <th class="no-print" style="text-align:right;">İşlem</th>
+              <th class="no-print" style="text-align:right;">Sil</th>
             </tr>
           </thead>
           <tbody id="stockTable"></tbody>
@@ -318,36 +384,23 @@
     const tableBody = document.getElementById("stockTable");
     const toast = document.getElementById("toast");
 
+    let currentType = "in";
     let memoryRecords = [];
+
+    function setType(type) {
+      currentType = type;
+      const btnIn = document.getElementById("btnIn");
+      const btnOut = document.getElementById("btnOut");
+      btnIn.className = "type-btn" + (type === "in" ? " active-in" : "");
+      btnOut.className = "type-btn" + (type === "out" ? " active-out" : "");
+    }
 
     function setToday() {
       const now = new Date();
       const yyyy = now.getFullYear();
       const mm = String(now.getMonth() + 1).padStart(2, "0");
       const dd = String(now.getDate()).padStart(2, "0");
-      dateInput.value = `${yyyy}-${mm}-${dd}`;
-    }
-
-    function getRecords() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return memoryRecords;
-    }
-
-    function saveRecords(records) {
-      memoryRecords = records;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-      } catch (e) {}
-    }
-
-    function formatDate(iso) {
-      if (!iso) return "";
-      const parts = iso.split("-");
-      if (parts.length !== 3) return iso;
-      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+      dateInput.value = `${yyyy}-${mm}-${dd}`; }  function getRecords() { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (e) {} return memoryRecords; }  function saveRecords(records) { memoryRecords = records; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (e) {} }  function formatDate(iso) { if (!iso) return ""; const parts = iso.split("-"); if (parts.length !== 3) return iso; return `${parts[2]}.${parts[1]}.${parts[0]}`;
     }
 
     function showToast(msg) {
@@ -362,107 +415,26 @@
       let sumAbutment = 0;
 
       if (records.length === 0) {
-        tableBody.innerHTML = '<tr><td colspan="5" class="empty">Henüz stok kaydı eklenmedi.</td></tr>';
+        tableBody.innerHTML = '<tr><td colspan="6" class="empty">Henüz stok hareketi eklenmedi.</td></tr>';
       } else {
         tableBody.innerHTML = records.map(r => {
+          const type = r.type || "in";
           const imp = Number(r.implant) || 0;
           const abu = Number(r.abutment) || 0;
-          sumImplant += imp;
-          sumAbutment += abu;
+          const sign = type === "out" ? -1 : 1;
+
+          sumImplant += imp * sign;
+          sumAbutment += abu * sign;
+
+          const badge = type === "out"
+            ? '<span class="badge badge-out">Çıkış</span>'
+            : '<span class="badge badge-in">Giriş</span>';
+          const cls = type === "out" ? "val-out" : "val-in";
+          const prefix = type === "out" ? "−" : "+";
+
           return `
             <tr>
               <td>${formatDate(r.date)}</td>
-              <td class="num">${imp}</td>
-              <td class="num">${abu}</td>
-              <td>${r.note || "-"}</td>
-              <td class="no-print" style="text-align:right;">
-                <button type="button" class="btn-danger" onclick="deleteRecord('${r.id}')">Sil</button>
-              </td>
-            </tr>
-          `;
-        }).join("");
-      }
-
-      document.getElementById("totalImplant").textContent = sumImplant;
-      document.getElementById("totalAbutment").textContent = sumAbutment;
-    }
-
-    function addRecord() {
-      const dateVal = dateInput.value || new Date().toISOString().slice(0, 10);
-      const implantVal = implantInput.value === "" ? 0 : Number(implantInput.value);
-      const abutmentVal = abutmentInput.value === "" ? 0 : Number(abutmentInput.value);
-      const noteVal = noteInput.value.trim();
-
-      if (implantInput.value === "" && abutmentInput.value === "") {
-        alert("Lütfen İmplant veya Abutment adedinden en az birini girin.");
-        return;
-      }
-
-      const records = getRecords().slice();
-      records.push({
-        id: Date.now().toString() + Math.floor(Math.random() * 1000),
-        date: dateVal,
-        implant: isNaN(implantVal) ? 0 : implantVal,
-        abutment: isNaN(abutmentVal) ? 0 : abutmentVal,
-        note: noteVal
-      });
-
-      saveRecords(records);
-      implantInput.value = "";
-      abutmentInput.value = "";
-      noteInput.value = "";
-      render();
-      showToast("Kayıt başarıyla eklendi!");
-    }
-
-    function deleteRecord(id) {
-      if (!confirm("Bu kaydı silmek istiyor musun?")) return;
-      const records = getRecords().filter(r => r.id !== id);
-      saveRecords(records);
-      render();
-    }
-
-    function clearAll() {
-      if (!confirm("Tüm stok kayıtları silinecek. Emin misin?")) return;
-      saveRecords([]);
-      render();
-    }
-
-    function exportCSV() {
-      const records = getRecords().slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-      if (records.length === 0) {
-        alert("Dışa aktarılacak kayıt yok.");
-        return;
-      }
-      let sumImplant = 0;
-      let sumAbutment = 0;
-      const rows = [["Tarih", "Implant Adedi", "Abutment Adedi", "Not"]];
-      records.forEach(r => {
-        const imp = Number(r.implant) || 0;
-        const abu = Number(r.abutment) || 0;
-        sumImplant += imp;
-        sumAbutment += abu;
-        rows.push([
-          formatDate(r.date),
-          imp,
-          abu,
-          (r.note || "").replace(/;/g, ",")
-        ]);
-      });
-      rows.push(["TOPLAM", sumImplant, sumAbutment, ""]);
-
-      const csvContent = "\uFEFF" + rows.map(row => row.join(";")).join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `stok_raporu_${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    setToday();
-    render();
-  </script>
-</body>
-</html>
+              <td>${badge}</td>
+              <td class="num ${cls}">${imp > 0 ? prefix + imp : 0}</td>
+              <td class="num ${cls}">${abu > 0 ? prefix +
