@@ -400,7 +400,29 @@
       const yyyy = now.getFullYear();
       const mm = String(now.getMonth() + 1).padStart(2, "0");
       const dd = String(now.getDate()).padStart(2, "0");
-      dateInput.value = `${yyyy}-${mm}-${dd}`; }  function getRecords() { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (e) {} return memoryRecords; }  function saveRecords(records) { memoryRecords = records; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (e) {} }  function formatDate(iso) { if (!iso) return ""; const parts = iso.split("-"); if (parts.length !== 3) return iso; return `${parts[2]}.${parts[1]}.${parts[0]}`;
+      dateInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return memoryRecords;
+    }
+
+    function saveRecords(records) {
+      memoryRecords = records;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {}
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "";
+      const parts = iso.split("-");
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}.${parts[1]}.${parts[0]}`;
     }
 
     function showToast(msg) {
@@ -437,4 +459,100 @@
               <td>${formatDate(r.date)}</td>
               <td>${badge}</td>
               <td class="num ${cls}">${imp > 0 ? prefix + imp : 0}</td>
-              <td class="num ${cls}">${abu > 0 ? prefix +
+              <td class="num ${cls}">${abu > 0 ? prefix + abu : 0}</td>
+              <td>${r.note || "-"}</td>
+              <td class="no-print" style="text-align:right;">
+                <button type="button" class="btn-danger" onclick="deleteRecord('${r.id}')">Sil</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("totalImplant").textContent = sumImplant;
+      document.getElementById("totalAbutment").textContent = sumAbutment;
+    }
+
+    function addRecord() {
+      const dateVal = dateInput.value || new Date().toISOString().slice(0, 10);
+      const implantVal = implantInput.value === "" ? 0 : Math.abs(Number(implantInput.value));
+      const abutmentVal = abutmentInput.value === "" ? 0 : Math.abs(Number(abutmentInput.value));
+      const noteVal = noteInput.value.trim();
+
+      if (implantInput.value === "" && abutmentInput.value === "") {
+        alert("Lütfen İmplant veya Abutment adedinden en az birini girin.");
+        return;
+      }
+
+      const records = getRecords().slice();
+      records.push({
+        id: Date.now().toString() + Math.floor(Math.random() * 1000),
+        type: currentType,
+        date: dateVal,
+        implant: isNaN(implantVal) ? 0 : implantVal,
+        abutment: isNaN(abutmentVal) ? 0 : abutmentVal,
+        note: noteVal
+      });
+
+      saveRecords(records);
+      implantInput.value = "";
+      abutmentInput.value = "";
+      noteInput.value = "";
+      render();
+      showToast(currentType === "out" ? "Stok çıkışı düşüldü!" : "Stok girişi eklendi!");
+    }
+
+    function deleteRecord(id) {
+      if (!confirm("Bu kaydı silmek istiyor musun?")) return;
+      const records = getRecords().filter(r => r.id !== id);
+      saveRecords(records);
+      render();
+    }
+
+    function clearAll() {
+      if (!confirm("Tüm stok kayıtları silinecek. Emin misin?")) return;
+      saveRecords([]);
+      render();
+    }
+
+    function exportCSV() {
+      const records = getRecords().slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+      if (records.length === 0) {
+        alert("Dışa aktarılacak kayıt yok.");
+        return;
+      }
+      let sumImplant = 0;
+      let sumAbutment = 0;
+      const rows = [["Tarih", "Islem", "Implant Adedi", "Abutment Adedi", "Not"]];
+      records.forEach(r => {
+        const type = r.type || "in";
+        const imp = Number(r.implant) || 0;
+        const abu = Number(r.abutment) || 0;
+        const sign = type === "out" ? -1 : 1;
+        sumImplant += imp * sign;
+        sumAbutment += abu * sign;
+        rows.push([
+          formatDate(r.date),
+          type === "out" ? "Cikis (-)" : "Giris (+)",
+          imp * sign,
+          abu * sign,
+          (r.note || "").replace(/;/g, ",")
+        ]);
+      });
+      rows.push(["KALAN NET STOK", "", sumImplant, sumAbutment, ""]);
+
+      const csvContent = "\uFEFF" + rows.map(row => row.join(";")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `stok_raporu_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    setToday();
+    render();
+  </script>
+</body>
+</html>
