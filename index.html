@@ -3,368 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stok Takip | İmplant & Abutment</title>
+  <title>Stok Takip - İmplant & Abutment</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f4f7fb;
       --card: #ffffff;
       --primary: #0f4c81;
-      --primary-hover: #0a365c;
-      --danger: #dc2626;
-      --danger-bg: #fee2e2;
-      --success: #16a34a;
-      --success-bg: #dcfce7;
+      --primary-dark: #0a365c;
+      --in: #16a34a;
+      --in-bg: #dcfce7;
+      --out: #dc2626;
+      --out-bg: #fee2e2;
       --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    header { margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 24px; color: var(--primary); }
+    .subtitle { margin: 4px 0 12px; color: var(--muted); font-size: 14px; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; color: var(--primary); font-weight: 600; font-size: 14px; cursor: pointer;
     }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-      line-height: 1.5;
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); width: 100%; padding: 14px; font-size: 16px; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-danger { color: var(--out); border-color: #fecaca; background: #fff; }
+    .status-bar {
+      font-size: 12px; color: var(--muted); margin: 10px 0 14px;
+      display: flex; align-items: center; gap: 6px;
     }
-
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    header h1 {
-      font-size: 1.5rem;
-      color: var(--primary);
-    }
-
-    header p {
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    button {
-      border: none;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      width: 100%;
-      padding: 12px;
-      font-size: 1rem;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-outline {
-      background: #fff;
-      color: var(--primary);
-      border: 1px solid var(--border);
-    }
-
-    .btn-outline:hover {
-      background: #eef2f6;
-    }
-
-    .btn-danger {
-      background: transparent;
-      color: var(--danger);
-      padding: 6px 10px;
-      font-size: 0.85rem;
-    }
-
-    .summary {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .summary-card {
-      background: var(--card);
-      padding: 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      text-align: center;
-    }
-
-    .summary-card span {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .summary-card strong {
-      font-size: 1.8rem;
-      color: var(--primary);
-    }
-
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; display: inline-block; }
+    .dot.ok { background: var(--in); }
+    .dot.err { background: var(--out); }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
     .card {
-      background: var(--card);
-      padding: 18px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 18px;
+      background: var(--card); border-radius: 14px; padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); border: 1px solid var(--border);
     }
-
-    .card h2 {
-      font-size: 1.1rem;
-      margin-bottom: 14px;
-      color: var(--text);
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: var(--text);
-    }
-
-    input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 1rem;
-      outline: none;
-      background: #fff;
-    }
-
-    input:focus {
-      border-color: var(--primary);
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .type-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
+    .stat-card { text-align: center; }
+    .stat-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .stat-value { font-size: 32px; font-weight: 800; color: var(--primary); }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    .type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .type-btn {
-      padding: 10px;
-      border: 2px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      font-weight: 600;
-      border-radius: 8px;
+      padding: 12px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: #fff; font-weight: 700; font-size: 14px; cursor: pointer; color: var(--text);
     }
-
-    .type-btn.active-in {
-      border-color: var(--success);
-      background: var(--success-bg);
-      color: #166534;
+    .type-btn.active-in { border-color: var(--in); background: var(--in-bg); color: #166534; }
+    .type-btn.active-out { border-color: var(--out); background: var(--out-bg); color: #991b1b; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+      font-size: 15px; outline: none; background: #fff;
     }
-
-    .type-btn.active-out {
-      border-color: var(--danger);
-      background: var(--danger-bg);
-      color: #991b1b;
+    input:focus { border-color: var(--primary); }
+    .table-wrap { overflow-x: auto; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 650px; font-size: 14px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .badge { padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
+    .badge-in { background: var(--in-bg); color: #166534; }
+    .badge-out { background: var(--out-bg); color: #991b1b; }
+    .num { font-weight: 600; text-align: right; }
+    .bal { font-weight: 800; color: var(--primary); text-align: right; }
+    .del-btn {
+      background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px;
+      padding: 5px 8px; cursor: pointer; font-weight: 700; font-size: 12px;
     }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .badge-in {
-      background: var(--success-bg);
-      color: #166534;
-    }
-
-    .badge-out {
-      background: var(--danger-bg);
-      color: #991b1b;
-    }
-
-    .toast {
-      display: none;
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: 8px;
-      background: var(--success-bg);
-      color: #166534;
-      font-weight: 600;
-      text-align: center;
-      font-size: 0.92rem;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    th, td {
-      padding: 10px 8px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    th {
-      background: #f8fafc;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      font-weight: 600;
-    }
-
-    .bal {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      font-weight: 700;
-      color: var(--primary);
-      background: #f8fafc;
-    }
-
-    .val-in {
-      color: #166534;
-    }
-
-    .val-out {
-      color: #dc2626;
-    }
-
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 20px 0;
-      font-size: 0.92rem;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    @media (max-width: 520px) {
-      .row {
-        grid-template-columns: 1fr;
-      }
-    }
-
+    .empty { text-align: center; color: var(--muted); padding: 20px; }
     @media print {
-      body {
-        background: #fff;
-        padding: 0;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .card, .summary-card {
-        border: 1px solid #ccc;
-        break-inside: avoid;
-      }
+      .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div>
-        <h1>Stok Takip</h1>
-        <p>İmplant ve Abutment Giriş / Çıkış & Kalan Stok Takibi</p>
+      <h1>Stok Takip</h1>
+      <p class="subtitle">İmplant ve Abutment Giriş / Çıkış &amp; Kalan Stok Takibi</p>
+      <div class="top-actions no-print">
+        <button class="btn" onclick="exportCSV()">Excel (CSV) İndir</button>
+        <button class="btn" onclick="window.print()">Yazdır / PDF</button>
+        <button class="btn" onclick="loadData()">↻ Yenile</button>
       </div>
-      <div class="actions no-print">
-        <button type="button" class="btn-outline" onclick="exportCSV()">Excel (CSV) İndir</button>
-        <button type="button" class="btn-outline" onclick="window.print()">Yazdır / PDF</button>
+      <div class="status-bar no-print">
+        <span class="dot" id="syncDot"></span>
+        <span id="syncText">Ortak veritabanına bağlanılıyor...</span>
       </div>
     </header>
 
-    <section class="summary">
-      <div class="summary-card">
-        <span>Kalan İmplant Stoğu</span>
-        <strong id="totalImplant">0</strong>
+    <div class="cards">
+      <div class="card stat-card">
+        <div class="stat-label">Kalan İmplant Stoğu</div>
+        <div class="stat-value" id="totalImplant">0</div>
       </div>
-      <div class="summary-card">
-        <span>Kalan Abutment Stoğu</span>
-        <strong id="totalAbutment">0</strong>
+      <div class="card stat-card">
+        <div class="stat-label">Kalan Abutment Stoğu</div>
+        <div class="stat-value" id="totalAbutment">0</div>
       </div>
-    </section>
+    </div>
 
-    <section class="card no-print">
+    <div class="card no-print" style="margin-bottom: 16px;">
       <h2>Yeni Stok Hareketi Ekle</h2>
-      <div class="form-group">
-        <label>İşlem Tipi</label>
-        <div class="type-toggle">
-          <button type="button" id="btnIn" class="type-btn active-in" onclick="setType('in')">+ Stok Girişi</button>
-          <button type="button" id="btnOut" class="type-btn" onclick="setType('out')">− Stok Çıkışı</button>
-        </div>
+      <label>İşlem Tipi</label>
+      <div class="type-toggle">
+        <button type="button" id="btnIn" class="type-btn active-in" onclick="setType('in')">+ Stok Girişi</button>
+        <button type="button" id="btnOut" class="type-btn" onclick="setType('out')">− Stok Çıkışı</button>
       </div>
-      <div class="form-group">
-        <label for="date">Tarih</label>
-        <input type="date" id="date" />
+      <div class="field">
+        <label for="dateInput">Tarih</label>
+        <input type="date" id="dateInput" />
       </div>
-      <div class="row">
-        <div class="form-group">
-          <label for="implant">İmplant Adedi</label>
-          <input type="number" id="implant" min="0" step="1" placeholder="Örn: 700" />
-        </div>
-        <div class="form-group">
-          <label for="abutment">Abutment Adedi</label>
-          <input type="number" id="abutment" min="0" step="1" placeholder="Örn: 150" />
-        </div>
+      <div class="field">
+        <label for="implantInput">İmplant Adedi</label>
+        <input type="number" id="implantInput" min="0" placeholder="Örn: 785" />
       </div>
-      <div class="form-group">
-        <label for="note">Not (Depo, Müşteri vb.)</label>
-        <input type="text" id="note" placeholder="Örn: Depo girişi veya X klinik çıkışı..." />
+      <div class="field">
+        <label for="abutmentInput">Abutment Adedi</label>
+        <input type="number" id="abutmentInput" min="0" placeholder="Örn: 725" />
       </div>
-      <button type="button" class="btn-primary" onclick="addRecord()">Hareketi Kaydet</button>
-      <div id="toast" class="toast">Kayıt eklendi!</div>
-    </section>
+      <div class="field">
+        <label for="noteInput">Not (Depo, Müşteri vb.)</label>
+        <input type="text" id="noteInput" placeholder="Örn: Tufan depo veya Berka hoca..." />
+      </div>
+      <button class="btn btn-primary" id="saveBtn" onclick="addRecord()">Hareketi Kaydet</button>
+    </div>
 
-    <section class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h2 style="margin:0;">Tarih Bazlı Stok Raporu</h2>
-        <button type="button" class="btn-danger no-print" onclick="clearAll()">Tümünü Temizle</button>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0;">Stok Hareket Geçmişi</h2>
+        <button class="btn btn-danger no-print" onclick="clearAll()" style="padding:6px 10px; font-size:12px;">Tümünü Temizle</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -372,31 +148,38 @@
             <tr>
               <th>Tarih</th>
               <th>İşlem</th>
-              <th class="num">İmplant</th>
-              <th class="num">Abutment</th>
-              <th class="bal">Kalan İmplant</th>
-              <th class="bal">Kalan Abutment</th>
+              <th style="text-align:right;">İmplant</th>
+              <th style="text-align:right;">Abutment</th>
+              <th style="text-align:right;">Kalan İmplant</th>
+              <th style="text-align:right;">Kalan Abutment</th>
               <th>Not</th>
-              <th class="no-print" style="text-align:right;">Sil</th>
+              <th class="no-print">Sil</th>
             </tr>
           </thead>
-          <tbody id="stockTable"></tbody>
+          <tbody id="tableBody">
+            <tr><td colspan="8" class="empty">Kayıtlar yükleniyor...</td></tr>
+          </tbody>
         </table>
       </div>
-    </section>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "stok_takip_kayitlari_v2";
-    const dateInput = document.getElementById("date");
-    const implantInput = document.getElementById("implant");
-    const abutmentInput = document.getElementById("abutment");
-    const noteInput = document.getElementById("note");
-    const tableBody = document.getElementById("stockTable");
-    const toast = document.getElementById("toast");
+    const BIN_ID = "6b2bbca320bef432c741369e";
+    const MASTER_KEY = "$2a$10$0PbxnDX5Sf3qsJolmiY6WeuzDSdOS1xzj8Z6nxeV3/uQN1.9JFvoS";
+    const API_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
     let currentType = "in";
-    let memoryRecords = [];
+    let records = [];
+
+    document.getElementById("dateInput").value = new Date().toISOString().split("T")[0];
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncText");
+      dot.className = "dot " + (state === "ok" ? "ok" : state === "err" ? "err" : "");
+      label.textContent = text;
+    }
 
     function setType(type) {
       currentType = type;
@@ -404,184 +187,176 @@
       document.getElementById("btnOut").className = "type-btn" + (type === "out" ? " active-out" : "");
     }
 
-    function setToday() {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, "0");
-      const dd = String(now.getDate()).padStart(2, "0");
-      dateInput.value = `${yyyy}-${mm}-${dd}`;
-    }
-
-    function getRecords() {
+    async function loadData() {
+      setSyncStatus("", "Veriler güncelleniyor...");
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return memoryRecords;
+        const res = await fetch(API_URL + "/latest", {
+          headers: { "X-Master-Key": MASTER_KEY }
+        });
+        if (!res.ok) throw new Error("Bağlantı hatası: " + res.status);
+        const data = await res.json();
+        records = Array.isArray(data.record?.records) ? data.record.records : [];
+        render();
+        setSyncStatus("ok", "Ortak veritabanı bağlı (" + records.length + " kayıt)");
+      } catch (err) {
+        console.error(err);
+        setSyncStatus("err", "Veriler alınamadı, Yenile'ye basın.");
+      }
     }
 
-    function saveRecords(records) {
-      memoryRecords = records;
+    async function saveData(newRecords) {
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      btn.textContent = "Kaydediliyor...";
+      setSyncStatus("", "Kaydediliyor...");
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-      } catch (e) {}
+        const res = await fetch(API_URL, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": MASTER_KEY
+          },
+          body: JSON.stringify({ records: newRecords })
+        });
+        if (!res.ok) throw new Error("Kayıt hatası: " + res.status);
+        records = newRecords;
+        render();
+        setSyncStatus("ok", "Kaydedildi ve eşitlendi (" + records.length + " kayıt)");
+        return true;
+      } catch (err) {
+        console.error(err);
+        alert("Kayıt sırasında hata oluştu. İnternet bağlantınızı kontrol edin.");
+        setSyncStatus("err", "Kayıt başarısız oldu.");
+        return false;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Hareketi Kaydet";
+      }
     }
 
-    function formatDate(iso) {
-      if (!iso) return "";
-      const parts = iso.split("-");
-      if (parts.length !== 3) return iso;
-      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    function formatDate(dateStr) {
+      if (!dateStr) return "-";
+      const [y, m, d] = dateStr.split("-");
+      return y && m && d ? `${d}.${m}.${y}` : dateStr;
     }
 
-    function showToast(msg) {
-      toast.textContent = msg;
-      toast.style.display = "block";
-      setTimeout(() => { toast.style.display = "none"; }, 2500);
-    }
-
-    function computeWithBalance() {
-      const sortedAsc = getRecords().slice().sort((a, b) => {
-        const d = (a.date || "").localeCompare(b.date || "");
-        if (d !== 0) return d;
-        return (a.id || "").localeCompare(b.id || "");
+    function render() {
+      const sorted = [...records].sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return (a.createdAt || 0) - (b.createdAt || 0);
       });
 
       let balImp = 0;
       let balAbu = 0;
+      const rowsHtml = [];
 
-      const withBal = sortedAsc.map(r => {
-        const type = r.type || "in";
+      sorted.forEach(r => {
         const imp = Number(r.implant) || 0;
         const abu = Number(r.abutment) || 0;
-        const sign = type === "out" ? -1 : 1;
+        if (r.type === "in") {
+          balImp += imp;
+          balAbu += abu;
+        } else {
+          balImp -= imp;
+          balAbu -= abu;
+        }
+        const badge = r.type === "in"
+          ? `<span class="badge badge-in">+ Giriş</span>`
+          : `<span class="badge badge-out">− Çıkış</span>`;
 
-        balImp += imp * sign;
-        balAbu += abu * sign;
-
-        return Object.assign({}, r, {
-          type,
-          imp,
-          abu,
-          balImp,
-          balAbu
-        });
+        rowsHtml.push(`
+          <tr>
+            <td>${formatDate(r.date)}</td>
+            <td>${badge}</td>
+            <td class="num">${imp}</td>
+            <td class="num">${abu}</td>
+            <td class="bal">${balImp}</td>
+            <td class="bal">${balAbu}</td>
+            <td>${escapeHtml(r.note || "")}</td>
+            <td class="no-print"><button class="del-btn" onclick="deleteRecord('${r.id}')">Sil</button></td>
+          </tr>
+        `);
       });
 
-      return { withBal, totalImp: balImp, totalAbu: balAbu };
-    }
+      document.getElementById("totalImplant").textContent = balImp;
+      document.getElementById("totalAbutment").textContent = balAbu;
 
-    function render() {
-      const { withBal, totalImp, totalAbu } = computeWithBalance();
-      const displayRows = withBal.slice().reverse();
-
-      if (displayRows.length === 0) {
-        tableBody.innerHTML = '<tr><td colspan="8" class="empty">Henüz stok hareketi eklenmedi.</td></tr>';
+      const tbody = document.getElementById("tableBody");
+      if (rowsHtml.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty">Henüz stok hareketi yok.</td></tr>`;
       } else {
-        tableBody.innerHTML = displayRows.map(r => {
-          const badge = r.type === "out"
-            ? '<span class="badge badge-out">Çıkış</span>'
-            : '<span class="badge badge-in">Giriş</span>';
-          const cls = r.type === "out" ? "val-out" : "val-in";
-          const prefix = r.type === "out" ? "−" : "+";
-
-          return `
-            <tr>
-              <td>${formatDate(r.date)}</td>
-              <td>${badge}</td>
-              <td class="num ${cls}">${r.imp > 0 ? prefix + r.imp : 0}</td>
-              <td class="num ${cls}">${r.abu > 0 ? prefix + r.abu : 0}</td>
-              <td class="bal">${r.balImp}</td>
-              <td class="bal">${r.balAbu}</td>
-              <td>${r.note || "-"}</td>
-              <td class="no-print" style="text-align:right;">
-                <button type="button" class="btn-danger" onclick="deleteRecord('${r.id}')">Sil</button>
-              </td>
-            </tr>
-          `;
-        }).join("");
+        tbody.innerHTML = rowsHtml.reverse().join("");
       }
-
-      document.getElementById("totalImplant").textContent = totalImp;
-      document.getElementById("totalAbutment").textContent = totalAbu;
     }
 
-    function addRecord() {
-      const dateVal = dateInput.value || new Date().toISOString().slice(0, 10);
-      const implantVal = implantInput.value === "" ? 0 : Math.abs(Number(implantInput.value));
-      const abutmentVal = abutmentInput.value === "" ? 0 : Math.abs(Number(abutmentInput.value));
-      const noteVal = noteInput.value.trim();
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[m]));
+    }
 
-      if (implantInput.value === "" && abutmentInput.value === "") {
-        alert("Lütfen İmplant veya Abutment adedinden en az birini girin.");
-        return;
-      }
+    async function addRecord() {
+      const date = document.getElementById("dateInput").value;
+      const implant = parseInt(document.getElementById("implantInput").value || "0", 10);
+      const abutment = parseInt(document.getElementById("abutmentInput").value || "0", 10);
+      const note = document.getElementById("noteInput").value.trim();
 
-      const records = getRecords().slice();
-      records.push({
-        id: Date.now().toString() + Math.floor(Math.random() * 1000),
+      if (!date) { alert("Lütfen tarih seçin."); return; }
+      if (implant === 0 && abutment === 0) { alert("En az bir adet girin."); return; }
+
+      const newRec = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        createdAt: Date.now(),
+        date,
         type: currentType,
-        date: dateVal,
-        implant: isNaN(implantVal) ? 0 : implantVal,
-        abutment: isNaN(abutmentVal) ? 0 : abutmentVal,
-        note: noteVal
-      });
+        implant,
+        abutment,
+        note
+      };
 
-      saveRecords(records);
-      implantInput.value = "";
-      abutmentInput.value = "";
-      noteInput.value = "";
-      render();
-      showToast(currentType === "out" ? "Stok çıkışı düşüldü!" : "Stok girişi eklendi!");
+      const ok = await saveData([...records, newRec]);
+      if (ok) {
+        document.getElementById("implantInput").value = "";
+        document.getElementById("abutmentInput").value = "";
+        document.getElementById("noteInput").value = "";
+      }
     }
 
-    function deleteRecord(id) {
-      if (!confirm("Bu kaydı silmek istiyor musun?")) return;
-      const records = getRecords().filter(r => r.id !== id);
-      saveRecords(records);
-      render();
+    async function deleteRecord(id) {
+      if (!confirm("Bu kaydı silmek istediğine emin misin? (Diğer kullanıcılardan da silinir)")) return;
+      const updated = records.filter(r => r.id !== id);
+      await saveData(updated);
     }
 
-    function clearAll() {
-      if (!confirm("Tüm stok kayıtları silinecek. Emin misin?")) return;
-      saveRecords([]);
-      render();
+    async function clearAll() {
+      if (!confirm("TÜM kayıtlar kalıcı olarak silinsin mi?")) return;
+      await saveData([]);
     }
 
     function exportCSV() {
-      const { withBal, totalImp, totalAbu } = computeWithBalance();
-      if (withBal.length === 0) {
-        alert("Dışa aktarılacak kayıt yok.");
-        return;
-      }
-      const rows = [["Tarih", "Islem", "Implant", "Abutment", "Kalan Implant", "Kalan Abutment", "Not"]];
-      withBal.forEach(r => {
-        const sign = r.type === "out" ? -1 : 1;
-        rows.push([
-          formatDate(r.date),
-          r.type === "out" ? "Cikis (-)" : "Giris (+)",
-          r.imp * sign,
-          r.abu * sign,
-          r.balImp,
-          r.balAbu,
-          (r.note || "").replace(/;/g, ",")
-        ]);
+      if (records.length === 0) { alert("İndirilecek kayıt yok."); return; }
+      const sorted = [...records].sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
+      let balImp = 0, balAbu = 0;
+      const lines = ["Tarih;Islem;Implant;Abutment;Kalan Implant;Kalan Abutment;Not"];
+      sorted.forEach(r => {
+        const imp = Number(r.implant) || 0;
+        const abu = Number(r.abutment) || 0;
+        if (r.type === "in") { balImp += imp; balAbu += abu; }
+        else { balImp -= imp; balAbu -= abu; }
+        const tip = r.type === "in" ? "Giris" : "Cikis";
+        const note = (r.note || "").replace(/;/g, ",");
+        lines.push(`${formatDate(r.date)};${tip};${imp};${abu};${balImp};${balAbu};${note}`);
       });
-      rows.push(["GUNCEL KALAN STOK", "", "", "", totalImp, totalAbu, ""]);
-
-      const csvContent = "\uFEFF" + rows.map(row => row.join(";")).join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-            a.download = `stok_raporu_${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = "stok-takip.csv";
       a.click();
       URL.revokeObjectURL(url);
     }
 
-    setToday();
-    render();
+    loadData();
   </script>
 </body>
 </html>
-
